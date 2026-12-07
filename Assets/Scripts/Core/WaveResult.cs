@@ -77,6 +77,7 @@ namespace Prichut.Resort
             }
 
             result.coins = RewardRules.Coins(result.unitsTotal, result.rating, config);
+            result.energy = config.energyDropByRating[Math.Min((int)result.rating, config.energyDropByRating.Length - 1)];
             result.resortValueGain = ResortValueGain(result.unitsTotal, result.rating, config);
             Explain(result);
             result.recommendedBuilding = Recommend(result, progress, config);

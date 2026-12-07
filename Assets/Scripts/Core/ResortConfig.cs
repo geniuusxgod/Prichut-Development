@@ -22,6 +22,9 @@ namespace Prichut.Resort
         public float boostDuration = 15f;
         public float boostSpeedReduction = 0.5f;
 
+        // Energy odmena za dokoncenu vlnu podla ratingu (1-5 hviezd, Perfect). Ziadny regen v case.
+        public int[] energyDropByRating = { 0, 1, 2, 3, 5, 5 };
+
         // Unlock (PRIH-39/40): dvojkrokovy, gate (dokoncena vlna) spristupni, Coins kupia.
         public int poolGateWave = 3;
         public int poolCost = 1200;
