@@ -17,6 +17,11 @@ namespace Prichut.Resort
         public int[] upgradeCost = { 500, 1200 };
         public int[] upgradeResortValue = { 60, 140 };
 
+        // Energy boost (PRIH-30, Mode A): budova na chvilu obsluhuje rychlejsie. Volitelny bonus, nikdy gate.
+        public int boostCost = 3;
+        public float boostDuration = 15f;
+        public float boostSpeedReduction = 0.5f;
+
         // Unlock (PRIH-39/40): dvojkrokovy, gate (dokoncena vlna) spristupni, Coins kupia.
         public int poolGateWave = 3;
         public int poolCost = 1200;
@@ -130,10 +135,12 @@ namespace Prichut.Resort
     {
         // Rychlost postupu jednej obsluhy za sekundu = utilization / service_time.
         // Plati okamzite aj pre rozbehnute obsluhy (Build §4.4 "Obsluha je priebeh").
-        public static float Speed(ResortConfig config, bool staffed)
+        public static float Speed(ResortConfig config, bool staffed, bool boosted = false)
         {
             float utilization = staffed ? config.utilizationStaffed : config.utilizationEmpty;
-            return utilization / config.serviceTime;
+            float speed = utilization / config.serviceTime;
+            // Boost znizi service_time o boostSpeedReduction (0.5 = polovicny cas), capacity nemeni (HR7).
+            return boosted ? speed / (1f - config.boostSpeedReduction) : speed;
         }
     }
 }

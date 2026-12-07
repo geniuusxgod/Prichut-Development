@@ -93,6 +93,8 @@ namespace Prichut.Resort
                 if (served > 0) Raise(new ResortEvent(ResortEventType.UnitsServed, run.need, run.Building, served));
             }
 
+            TickBoosts(dt);
+
             // wave_timer zatvara PRICHOD, nie vlnu. Potom budovy dobiehaju rady (dobeh).
             if (!wave.arrivalClosed && wave.time >= Config.waveTimer) CloseArrival();
             UpdateStatuses(dt);
@@ -118,6 +120,42 @@ namespace Prichut.Resort
             State.rewardClaimed = false;
             Raise(new ResortEvent(ResortEventType.WaveResolved, value: State.wave.waveNumber));
             SetPhase(WavePhase.WaveComplete);
+        }
+
+        // ---- Energy boost ----
+
+        public NeedRun RunOf(BuildingId building) =>
+            State.wave != null ? State.wave.Find(ResortCatalog.NeedOf(building)) : null;
+
+        // Boost funguje v prichode aj v dobehu, 1x na budovu za vlnu a len ked je dost Energy.
+        public bool CanBoost(BuildingId building)
+        {
+            NeedRun run = RunOf(building);
+            return Phase == WavePhase.WaveActive && run != null && !run.boostUsed && State.energy >= Config.boostCost;
+        }
+
+        public bool Boost(BuildingId building)
+        {
+            if (!CanBoost(building)) return false;
+            NeedRun run = RunOf(building);
+            State.energy -= Config.boostCost;
+            run.boostUsed = true;
+            run.boostRemaining = Config.boostDuration;
+            Raise(new ResortEvent(ResortEventType.BoostStarted, run.need, building, Config.boostCost));
+            Changed?.Invoke();
+            return true;
+        }
+
+        private void TickBoosts(float dt)
+        {
+            foreach (NeedRun run in State.wave.needs)
+            {
+                if (run.boostRemaining <= 0f) continue;
+                run.boostRemaining -= dt;
+                if (run.boostRemaining > 0f) continue;
+                run.boostRemaining = 0f;
+                Raise(new ResortEvent(ResortEventType.BoostEnded, run.need, run.Building));
+            }
         }
 
         private void UpdateStatuses(float dt)
@@ -321,7 +359,7 @@ namespace Prichut.Resort
         // Budova s Workerom bezi naplno (1.0), bez neho spomalene (0.33), nikdy nie na nule (WR2).
         public float SpeedOf(NeedRun run)
         {
-            return ServiceRules.Speed(Config, WorkerRoster.IsStaffed(State, run.Building));
+            return ServiceRules.Speed(Config, WorkerRoster.IsStaffed(State, run.Building), run.boostRemaining > 0f);
         }
 
         // Forecast v S1 cita rovnaku konfiguraciu ako generator demandu. Sudden rush v nom nie je.

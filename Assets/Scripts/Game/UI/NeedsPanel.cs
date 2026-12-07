@@ -20,6 +20,8 @@ namespace Prichut.Resort.Game
             public Text status;
             public Image workerBadge;
             public Image statusIcon;
+            public Button boost;
+            public Image boostBar;
         }
 
         private Image panel;
@@ -85,6 +87,13 @@ namespace Prichut.Resort.Game
             return Session.AllGuestsArrived ? "All guests arrived. Finishing up." : "Guests are arriving...";
         }
 
+        private void OnBoost(NeedId need)
+        {
+            BuildingId building = ResortCatalog.BuildingOf(need);
+            if (Session.Boost(building) && Game.Toasts != null)
+                Game.Toasts.Show(ResortCatalog.BuildingName(building) + " serves faster for a moment", ToastKind.Positive);
+        }
+
         // Warning sa riadi stavom zo spolocnej logiky (BottleneckSystem), nie druhou detekciou v UI.
         private void ApplyStatus(Row row, NeedRun run)
         {
@@ -129,6 +138,10 @@ namespace Prichut.Resort.Game
                 row.count.text = CountText(run);
                 row.barFill.rectTransform.anchorMax = new Vector2(Progress(run), 1f);
                 ApplyStatus(row, run);
+                bool hot = run.status == NeedStatus.Bottleneck || run.status == NeedStatus.Recovering;
+                row.boost.gameObject.SetActive(hot && !run.boostUsed && Session.Phase == WavePhase.WaveActive);
+                row.boostBar.gameObject.SetActive(run.boostRemaining > 0f);
+                row.boostBar.rectTransform.sizeDelta = new Vector2(214f * run.boostRemaining / Session.Config.boostDuration, 4f);
             }
         }
 
@@ -181,6 +194,14 @@ namespace Prichut.Resort.Game
             row.barFill.rectTransform.pivot = new Vector2(0f, 0.5f);
             row.barFill.rectTransform.offsetMin = Vector2.zero;
             row.barFill.rectTransform.offsetMax = Vector2.zero;
+
+            // Speed Up: pri pretazenej budove, 1x za vlnu. Pocas boostu tenky pasik namiesto odpoctu.
+            NeedId boostNeed = need;
+            row.boost = UiKit.Button(row.background.transform, "SpeedUp", "3", "ui_blue", "icon_energy", () => OnBoost(boostNeed), 16);
+            UiKit.Place((RectTransform)row.boost.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-6f, 4f), new Vector2(76f, 34f));
+            row.boostBar = UiKit.Fill(row.background.transform, "BoostBar", new Color32(70, 160, 220, 255));
+            row.boostBar.raycastTarget = false;
+            UiKit.Place(row.boostBar.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(62f, 18f), new Vector2(214f, 4f));
 
             row.statusIcon = UiKit.Icon(row.background.transform, "icon_warning", 18f);
             UiKit.Place(row.statusIcon.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(62f, 5f), new Vector2(18f, 18f));
