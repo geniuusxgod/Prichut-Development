@@ -62,7 +62,13 @@ namespace Prichut.Resort.Game
 
         private void OnBoost()
         {
-            if (Game.SelectedBuilding.HasValue) Session.Boost(Game.SelectedBuilding.Value);
+            if (!Game.SelectedBuilding.HasValue) return;
+            if (Session.State.energy < Session.Config.boostCost)
+            {
+                if (Game.Toasts != null) Game.Toasts.Show("Not enough Energy. Finished waves give more.", ToastKind.Info);
+                return;
+            }
+            Session.Boost(Game.SelectedBuilding.Value);
         }
 
         private void OnUpgrade()

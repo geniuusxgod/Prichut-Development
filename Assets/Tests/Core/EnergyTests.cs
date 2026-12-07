@@ -35,5 +35,18 @@ namespace Prichut.Resort.Tests
             session.ClaimRewards();
             Assert.AreEqual(before + expected, session.State.energy);
         }
+
+        [Test]
+        public void NoEnergyIsASafeNoOp()
+        {
+            ResortSession session = TestResort.NewSession();
+            session.State.energy = 0;
+            session.StartWave();
+            TestResort.RunUntil(session, WavePhase.WaveActive);
+            Assert.IsFalse(session.Boost(BuildingId.Reception));
+            Assert.AreEqual(0, session.State.energy);
+            TestResort.RunUntil(session, WavePhase.WaveComplete);
+            Assert.AreEqual(WavePhase.WaveComplete, session.Phase, "HR1: the wave still finishes without Energy.");
+        }
     }
 }

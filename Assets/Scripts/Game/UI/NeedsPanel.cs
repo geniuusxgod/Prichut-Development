@@ -90,6 +90,12 @@ namespace Prichut.Resort.Game
         private void OnBoost(NeedId need)
         {
             BuildingId building = ResortCatalog.BuildingOf(need);
+            // Pri nedostatku Energy sa nic neblokuje: obsluha bezi dalej, hra len povie, ako Energy ziskat.
+            if (Session.State.energy < Session.Config.boostCost)
+            {
+                if (Game.Toasts != null) Game.Toasts.Show("Not enough Energy. Finished waves give more.", ToastKind.Info);
+                return;
+            }
             if (Session.Boost(building) && Game.Toasts != null)
                 Game.Toasts.Show(ResortCatalog.BuildingName(building) + " serves faster for a moment", ToastKind.Positive);
         }
