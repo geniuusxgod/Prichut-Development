@@ -21,5 +21,19 @@ namespace Prichut.Resort.Tests
             TestResort.Run(session, 15.2f);
             Assert.AreEqual(normal, session.SpeedOf(drinks), 0.0001f, "Back to normal after 15 s.");
         }
+
+        [Test]
+        public void EnergyRewardFollowsRatingAndIsPaidOnce()
+        {
+            ResortSession session = TestResort.NewSession();
+            session.StartWave();
+            TestResort.RunUntil(session, WavePhase.WaveComplete);
+            int expected = session.Config.energyDropByRating[(int)session.LastResult.rating];
+            Assert.AreEqual(expected, session.LastResult.energy);
+            int before = session.State.energy;
+            session.ClaimRewards();
+            session.ClaimRewards();
+            Assert.AreEqual(before + expected, session.State.energy);
+        }
     }
 }
