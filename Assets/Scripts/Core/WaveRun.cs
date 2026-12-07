@@ -11,6 +11,8 @@ namespace Prichut.Resort
         public int guests;
         public float time;
         public bool arrivalClosed;
+        public bool rushFired;
+        public int rushBuilding = -1;
         public List<NeedRun> needs = new List<NeedRun>();
 
         public NeedRun Find(NeedId need)

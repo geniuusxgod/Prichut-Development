@@ -17,6 +17,12 @@ namespace Prichut.Resort
         public int[] upgradeCost = { 500, 1200 };
         public int[] upgradeResortValue = { 60, 140 };
 
+        // Sudden rush (PRIH-24): jedenkrat vo vlne 2 okolo 45 s, +6 jednotiek pocas 10 s na neobsadenu budovu.
+        public int rushWave = 2;
+        public float rushTime = 45f;
+        public int rushUnits = 6;
+        public float rushDuration = 10f;
+
         // Energy boost (PRIH-30, Mode A): budova na chvilu obsluhuje rychlejsie. Volitelny bonus, nikdy gate.
         public int boostCost = 3;
         public float boostDuration = 15f;

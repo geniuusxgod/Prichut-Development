@@ -12,6 +12,9 @@ namespace Prichut.Resort
         public int baseTotal;
         public int regularArrived;
         public float arrivalAccumulator;
+        public int rushTotal;
+        public int rushArrived;
+        public float rushAccumulator;
         public int filled;
 
         // FIFO rad cakajucich (cas prichodu kazdej jednotky) a oddelene miesta v obsluhe (progres 0..1).
@@ -48,8 +51,9 @@ namespace Prichut.Resort
         }
 
         public BuildingId Building => ResortCatalog.BuildingOf(need);
-        public int DemandTotal => baseTotal;
-        public int DemandArrived => regularArrived;
+        // Naval zvysi celkovy objem needu (Drinks 9/16 -> 9/22) a pocita sa aj do odmeny.
+        public int DemandTotal => baseTotal + rushTotal;
+        public int DemandArrived => regularArrived + rushArrived;
         public int Backlog => DemandArrived - filled;
         public int Waiting => queue.Count;
         public int Seated => seats.Count;
