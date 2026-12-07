@@ -33,6 +33,10 @@ namespace Prichut.Resort
         public int contributionCount;
         public float longestWait;
 
+        // Energy boost (PRIH-30): zostavajuci cas a ci uz bol v tejto vlne pouzity (1x na budovu).
+        public float boostRemaining;
+        public bool boostUsed;
+
         public NeedRun()
         {
         }
