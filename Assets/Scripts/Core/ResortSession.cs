@@ -89,11 +89,16 @@ namespace Prichut.Resort
                     if (arrived > 0) Raise(new ResortEvent(ResortEventType.UnitsArrived, run.need, run.Building, arrived));
                 }
 
+                int rushed = ArrivalSystem.TickRush(run, Config, dt);
+                for (int i = 0; i < rushed; i++) ServiceSystem.Arrive(run, wave.time, capacity, Config);
+                if (rushed > 0) Raise(new ResortEvent(ResortEventType.UnitsArrived, run.need, run.Building, rushed));
+
                 int served = ServiceSystem.Tick(run, wave.time, dt, SpeedOf(run), capacity, Config);
                 if (served > 0) Raise(new ResortEvent(ResortEventType.UnitsServed, run.need, run.Building, served));
             }
 
             TickBoosts(dt);
+            TryStartRush(wave);
 
             // wave_timer zatvara PRICHOD, nie vlnu. Potom budovy dobiehaju rady (dobeh).
             if (!wave.arrivalClosed && wave.time >= Config.waveTimer) CloseArrival();
@@ -120,6 +125,25 @@ namespace Prichut.Resort
             State.rewardClaimed = false;
             Raise(new ResortEvent(ResortEventType.WaveResolved, value: State.wave.waveNumber));
             SetPhase(WavePhase.WaveComplete);
+        }
+
+        // ---- Sudden rush ----
+
+        // Naval zasiahne budovu, ktora je PRAVE neobsadena - presun Workera je vzdy primarne riesenie.
+        // Forecast ho neukazuje; vlnu nepauzuje; vyrieseny je tym, ze sa rad obsluzi.
+        private void TryStartRush(WaveRun wave)
+        {
+            if (wave.rushFired || wave.waveNumber != Config.rushWave || wave.time < Config.rushTime || wave.arrivalClosed) return;
+            wave.rushFired = true;
+            foreach (BuildingId empty in WorkerRoster.EmptyBuildings(State))
+            {
+                NeedRun run = wave.Find(ResortCatalog.NeedOf(empty));
+                if (run == null) continue;
+                run.rushTotal += Config.rushUnits;
+                wave.rushBuilding = (int)empty;
+                Raise(new ResortEvent(ResortEventType.RushStarted, run.need, empty, Config.rushUnits));
+                return;
+            }
         }
 
         // ---- Energy boost ----
