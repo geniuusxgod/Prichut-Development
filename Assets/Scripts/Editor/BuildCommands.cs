@@ -13,6 +13,7 @@ public static class BuildCommands
     [MenuItem("Resort Empire/Build/WebGL")]
     public static void WebGL()
     {
+        PlayerSettings.WebGL.template = "PROJECT:Responsive";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
         PlayerSettings.WebGL.decompressionFallback = false;
         Build(BuildTarget.WebGL, "Builds/WebGL");
