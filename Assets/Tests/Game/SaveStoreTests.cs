@@ -33,5 +33,31 @@ namespace Prichut.Resort.Tests
             var copy = JsonUtility.FromJson<ResortProgress>(File.ReadAllText(store.MainPath));
             Assert.AreEqual(321, copy.coins);
         }
+
+        [Test]
+        public void MissingOrBrokenSaveStartsANewGame()
+        {
+            var store = new SaveStore(directory);
+            var config = ResortConfig.CreateDefault();
+            Assert.IsNull(store.Load(config, out LoadOutcome outcome));
+            Assert.AreEqual(LoadOutcome.NewGame, outcome);
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(store.MainPath, "{ not json");
+            Assert.IsNull(store.Load(config, out outcome));
+            Assert.AreEqual(LoadOutcome.Corrupted, outcome);
+        }
+
+        [Test]
+        public void SavedProgressLoadsBack()
+        {
+            var store = new SaveStore(directory);
+            var config = ResortConfig.CreateDefault();
+            var session = new ResortSession(config);
+            session.State.completedWaves = 4;
+            store.Save(session.State);
+            ResortProgress loaded = store.Load(config, out LoadOutcome outcome);
+            Assert.AreEqual(LoadOutcome.Loaded, outcome);
+            Assert.AreEqual(4, loaded.completedWaves);
+        }
     }
 }

@@ -6,6 +6,14 @@ namespace Prichut.Resort.Game
 {
     // Jedno lokalne ulozenie (PRIH-44). Zapis je bezpecny: najprv sa zapise docasny subor a az potom
     // nahradi platny save, takze vypnutie aplikacie pocas zapisu nikdy neznici posledny dobry stav.
+    public enum LoadOutcome
+    {
+        NewGame,
+        Loaded,
+        Corrupted,
+        RestoredBackup
+    }
+
     public sealed class SaveStore
     {
         public const string FileName = "resort-save.json";
@@ -18,6 +26,36 @@ namespace Prichut.Resort.Game
         public string Directory { get; }
         public string MainPath => Path.Combine(Directory, FileName);
         public string TempPath => MainPath + ".tmp";
+
+        // Nacitanie: chybajuci subor = nova hra; poskodeny alebo neplatny subor sa nepouzije
+        // a hra zacne odznova namiesto padu (hrac dostane spravu).
+        public ResortProgress Load(ResortConfig config, out LoadOutcome outcome)
+        {
+            outcome = LoadOutcome.NewGame;
+            if (!File.Exists(MainPath)) return null;
+            ResortProgress progress = TryRead(MainPath, config);
+            if (progress != null)
+            {
+                outcome = LoadOutcome.Loaded;
+                return progress;
+            }
+
+            outcome = LoadOutcome.Corrupted;
+            return null;
+        }
+
+        public static ResortProgress TryRead(string path, ResortConfig config)
+        {
+            try
+            {
+                var progress = JsonUtility.FromJson<ResortProgress>(File.ReadAllText(path));
+                return SaveSchema.Validate(progress, config).Count == 0 ? progress : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
 
         public bool Save(ResortProgress progress)
         {
