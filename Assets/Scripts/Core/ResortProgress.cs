@@ -26,6 +26,8 @@ namespace Prichut.Resort
     [Serializable]
     public sealed class ResortProgress
     {
+        // Verzia schemy ulozenia (PRIH-169). Pri zmene struktury sa zvysi a doplni migracia v SaveSchema.
+        public int saveVersion = SaveSchema.CurrentVersion;
         public int coins;
         public int energy;
         public int resortValue;
