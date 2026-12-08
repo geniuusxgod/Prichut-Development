@@ -36,6 +36,16 @@ namespace Prichut.Resort
             return true;
         }
 
+        // Potvrdeny reset lokalneho postupu (PRIH-54): mozny len medzi vlnami, zacina sa odznova.
+        public bool ResetProgress()
+        {
+            if (Phase != WavePhase.AwaitingWave) return false;
+            State = ResortProgress.NewGame(Config);
+            Raise(new ResortEvent(ResortEventType.ProgressReset));
+            Changed?.Invoke();
+            return true;
+        }
+
         public bool Pause()
         {
             if (!WavePhaseRules.CanPause(Phase)) return false;
