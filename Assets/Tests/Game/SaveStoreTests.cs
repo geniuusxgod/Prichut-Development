@@ -75,5 +75,22 @@ namespace Prichut.Resort.Tests
             Assert.AreEqual(LoadOutcome.RestoredBackup, outcome);
             Assert.AreEqual(2, loaded.completedWaves);
         }
+
+        // Simulacia vypnutia appky pocas zapisu: docasny subor ostal rozpisany, platny save nie je dotknuty.
+        [Test]
+        public void InterruptedWriteKeepsTheLastGoodSave()
+        {
+            var store = new SaveStore(directory);
+            var config = ResortConfig.CreateDefault();
+            var session = new ResortSession(config);
+            session.State.completedWaves = 5;
+            store.Save(session.State);
+            File.WriteAllText(store.TempPath, "{\"coins\":12");
+            ResortProgress loaded = store.Load(config, out LoadOutcome outcome);
+            Assert.AreEqual(LoadOutcome.Loaded, outcome);
+            Assert.AreEqual(5, loaded.completedWaves);
+            Assert.IsTrue(store.Save(session.State), "The next save simply overwrites the leftover temp file.");
+            Assert.IsFalse(File.Exists(store.TempPath));
+        }
     }
 }
