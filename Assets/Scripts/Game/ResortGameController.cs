@@ -15,6 +15,9 @@ namespace Prichut.Resort.Game
         public ToastView Toasts { get; private set; }
 
         private GameState hudState;
+        private LoadOutcome loadOutcome;
+
+        public SaveStore Store { get; private set; }
 
         public event Action<BuildingId?> SelectionChanged;
         public event Action<BuildingId> WorkerAllocationRequested;
@@ -25,7 +28,9 @@ namespace Prichut.Resort.Game
         private void Awake()
         {
             Config = ResortConfig.CreateDefault();
-            Session = new ResortSession(Config);
+            Store = new SaveStore();
+            ResortProgress saved = Store.Load(Config, out loadOutcome);
+            Session = new ResortSession(Config, saved);
             hudState = FindAnyObjectByType<GameState>();
         }
 
@@ -38,6 +43,15 @@ namespace Prichut.Resort.Game
             Session.EventRaised += OnResortEvent;
             SyncHud();
             CreateViews();
+            if (loadOutcome == LoadOutcome.Corrupted && Toasts != null)
+                Toasts.Show("Your save could not be read, so a new resort was started.", ToastKind.Info);
+            if (loadOutcome == LoadOutcome.RestoredBackup && Toasts != null)
+                Toasts.Show("Your last save was damaged. The previous one was restored.", ToastKind.Info);
+        }
+
+        public void SaveNow()
+        {
+            Store.Save(Session.State);
         }
 
         private void OnDestroy()
