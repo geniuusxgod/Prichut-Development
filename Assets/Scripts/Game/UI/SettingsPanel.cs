@@ -9,6 +9,8 @@ namespace Prichut.Resort.Game
         private Button gear;
         private Button music;
         private Button sound;
+        private Button reset;
+        private bool confirming;
         private RectTransform rows;
 
         public RectTransform Rows => rows;
@@ -30,6 +32,8 @@ namespace Prichut.Resort.Game
 
             music = Toggle("Music", () => GameSettings.Music = !GameSettings.Music);
             sound = Toggle("Sounds", () => GameSettings.Sound = !GameSettings.Sound);
+            reset = UiKit.Button(rows, "Reset", "Start a new resort", "ui_red", null, OnReset, 22);
+            ((RectTransform)reset.transform).sizeDelta = new Vector2(320f, 60f);
 
             Image icon = UiKit.Icon(Game.GameLayer, "icon_settings", 28f);
             Image bg = UiKit.Panel(Game.GameLayer, "SettingsButton", "ui_dark", 2.6f);
@@ -54,8 +58,28 @@ namespace Prichut.Resort.Game
             return button;
         }
 
+        // Reset je dvojkrokovy: prve tuknutie sa opyta, druhe potvrdi. Omylom sa postup nestrati.
+        private void OnReset()
+        {
+            if (!confirming)
+            {
+                confirming = true;
+                Refresh();
+                return;
+            }
+
+            confirming = false;
+            if (Session.ResetProgress())
+            {
+                Game.SaveNow();
+                // Scena sa nacita nanovo, aby ostrov, staveniska aj stitky zacinali z cisteho stavu.
+                UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+            }
+        }
+
         private void Open()
         {
+            confirming = false;
             SetOpen(true);
             Refresh();
         }
@@ -64,6 +88,7 @@ namespace Prichut.Resort.Game
         {
             Set(music, "Music", GameSettings.Music);
             Set(sound, "Sounds", GameSettings.Sound);
+            reset.GetComponentInChildren<Text>().text = confirming ? "Tap again: erase all progress" : "Start a new resort";
         }
 
         private static void Set(Button button, string label, bool on)
