@@ -142,9 +142,27 @@ namespace Prichut.Resort.Game
         // Po vlne sa kamera vrati na cely ostrov (vysledok patri celemu rezortu).
         private void OnResortEvent(ResortEvent e)
         {
+            // Automaticke ulozenie po kazdom uzavretom kroku: vysledok vlny, odmena, nakup, navrat do pripravy.
+            if (ShouldAutosave(e)) SaveNow();
+
             if (e.type == ResortEventType.PhaseChanged &&
                 (Session.Phase == WavePhase.WaveComplete || Session.Phase == WavePhase.WavePaused))
                 Select(null);
+        }
+
+        public static bool ShouldAutosave(ResortEvent e)
+        {
+            switch (e.type)
+            {
+                case ResortEventType.WaveResolved:
+                case ResortEventType.RewardsClaimed:
+                case ResortEventType.BuildingUpgraded:
+                case ResortEventType.AreaUnlocked:
+                case ResortEventType.PhaseChanged:
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private void SyncHud()
