@@ -118,6 +118,7 @@ namespace Prichut.Resort.Game
             AddView<PauseControl>(ModalLayer);
             Settings = AddView<SettingsPanel>(ModalLayer);
             gameObject.AddComponent<MusicPlayer>();
+            AddView<SoundEffects>();
         }
 
         // S3 sa otvara z S1 (priprava) aj z S2 (pocas vlny), jedna obrazovka, dva vstupy.
