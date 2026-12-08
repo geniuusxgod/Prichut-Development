@@ -12,6 +12,41 @@ namespace Prichut.Resort.Tests
         }
 
         [Test]
+        public void ActiveWaveContinuesExactlyAfterReload()
+        {
+            var a = new ResortSession(ResortConfig.CreateDefault());
+            a.State.completedWaves = 1;
+            a.StartWave();
+            for (int i = 0; i < 600; i++) a.Tick(0.1f);
+            a.Boost(BuildingId.Reception);
+            ResortSession b = Reload(a);
+            Assert.AreEqual(a.Phase, b.Phase);
+            for (int i = 0; i < 6000 && a.Phase != WavePhase.WaveComplete; i++)
+            {
+                a.Tick(0.1f);
+                b.Tick(0.1f);
+            }
+
+            Assert.AreEqual(WavePhase.WaveComplete, b.Phase);
+            Assert.AreEqual(a.LastResult.satisfaction, b.LastResult.satisfaction, 0.0001f);
+            Assert.AreEqual(a.LastResult.coins, b.LastResult.coins);
+            Assert.AreEqual(a.LastResult.unitsTotal, b.LastResult.unitsTotal);
+        }
+
+        [Test]
+        public void PendingResultIsNotPaidTwiceAfterReload()
+        {
+            var a = new ResortSession(ResortConfig.CreateDefault());
+            a.StartWave();
+            while (a.Phase != WavePhase.WaveComplete) a.Tick(0.1f);
+            a.ClaimRewards();
+            ResortSession b = Reload(a);
+            int coins = b.State.coins;
+            Assert.IsFalse(b.ClaimRewards(), "Reload does not repeat the reward.");
+            Assert.AreEqual(coins, b.State.coins);
+        }
+
+        [Test]
         public void UnlocksAndOffersSurviveReload()
         {
             var a = new ResortSession(ResortConfig.CreateDefault());

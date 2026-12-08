@@ -44,6 +44,12 @@ namespace Prichut.Resort
             return true;
         }
 
+        // Po studenom starte sa rozbehnuta vlna obnovi v pauze, hrac pokracuje sam, ked je pripraveny.
+        public void PauseAfterLoad()
+        {
+            if (WavePhaseRules.IsWaveRunning(Phase)) Pause();
+        }
+
         public bool Resume()
         {
             if (Phase != WavePhase.WavePaused) return false;
