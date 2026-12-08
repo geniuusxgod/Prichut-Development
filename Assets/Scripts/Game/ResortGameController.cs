@@ -13,6 +13,7 @@ namespace Prichut.Resort.Game
         public RectTransform ModalLayer { get; private set; }
         public IslandView Island { get; private set; }
         public ToastView Toasts { get; private set; }
+        public SettingsPanel Settings { get; private set; }
 
         private GameState hudState;
         private LoadOutcome loadOutcome;
@@ -115,6 +116,8 @@ namespace Prichut.Resort.Game
             AddView<AreaUnlockScreen>(ModalLayer);
             AddView<CoinBurst>(ModalLayer);
             AddView<PauseControl>(ModalLayer);
+            Settings = AddView<SettingsPanel>(ModalLayer);
+            gameObject.AddComponent<MusicPlayer>();
         }
 
         // S3 sa otvara z S1 (priprava) aj z S2 (pocas vlny), jedna obrazovka, dva vstupy.
