@@ -31,6 +31,7 @@ namespace Prichut.Resort.Game
             Store = new SaveStore();
             ResortProgress saved = Store.Load(Config, out loadOutcome);
             Session = new ResortSession(Config, saved);
+            Session.PauseAfterLoad();
             hudState = FindAnyObjectByType<GameState>();
         }
 
@@ -47,6 +48,29 @@ namespace Prichut.Resort.Game
                 Toasts.Show("Your save could not be read, so a new resort was started.", ToastKind.Info);
             if (loadOutcome == LoadOutcome.RestoredBackup && Toasts != null)
                 Toasts.Show("Your last save was damaged. The previous one was restored.", ToastKind.Info);
+        }
+
+        // Appka ide na pozadie alebo sa zatvara: vlna sa pauzne (nic nebezi offline) a stav sa ulozi.
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) PauseAndSave();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused && Application.isMobilePlatform) PauseAndSave();
+        }
+
+        private void OnApplicationQuit()
+        {
+            PauseAndSave();
+        }
+
+        public void PauseAndSave()
+        {
+            if (Session == null) return;
+            Session.Pause();
+            SaveNow();
         }
 
         public void SaveNow()
