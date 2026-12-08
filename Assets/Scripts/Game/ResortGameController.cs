@@ -114,6 +114,7 @@ namespace Prichut.Resort.Game
             AddView<UpgradeSheet>(ModalLayer);
             AddView<AreaUnlockScreen>(ModalLayer);
             AddView<CoinBurst>(ModalLayer);
+            AddView<PauseControl>(ModalLayer);
         }
 
         // S3 sa otvara z S1 (priprava) aj z S2 (pocas vlny), jedna obrazovka, dva vstupy.
