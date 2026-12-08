@@ -26,6 +26,7 @@ namespace Prichut.Resort.Game
         public string Directory { get; }
         public string MainPath => Path.Combine(Directory, FileName);
         public string TempPath => MainPath + ".tmp";
+        public string BackupPath => MainPath + ".bak";
 
         // Nacitanie: chybajuci subor = nova hra; poskodeny alebo neplatny subor sa nepouzije
         // a hra zacne odznova namiesto padu (hrac dostane spravu).
@@ -40,8 +41,10 @@ namespace Prichut.Resort.Game
                 return progress;
             }
 
-            outcome = LoadOutcome.Corrupted;
-            return null;
+            // Posledny platny stav pred poslednym zapisom (PRIH-206).
+            progress = File.Exists(BackupPath) ? TryRead(BackupPath, config) : null;
+            outcome = progress != null ? LoadOutcome.RestoredBackup : LoadOutcome.Corrupted;
+            return progress;
         }
 
         public static ResortProgress TryRead(string path, ResortConfig config)
@@ -64,6 +67,7 @@ namespace Prichut.Resort.Game
                 System.IO.Directory.CreateDirectory(Directory);
                 string json = JsonUtility.ToJson(progress);
                 File.WriteAllText(TempPath, json);
+                if (File.Exists(MainPath)) File.Copy(MainPath, BackupPath, true);
                 if (File.Exists(MainPath)) File.Delete(MainPath);
                 File.Move(TempPath, MainPath);
                 return true;

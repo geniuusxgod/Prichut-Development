@@ -59,5 +59,21 @@ namespace Prichut.Resort.Tests
             Assert.AreEqual(LoadOutcome.Loaded, outcome);
             Assert.AreEqual(4, loaded.completedWaves);
         }
+
+        [Test]
+        public void DamagedSaveFallsBackToThePreviousValidOne()
+        {
+            var store = new SaveStore(directory);
+            var config = ResortConfig.CreateDefault();
+            var session = new ResortSession(config);
+            session.State.completedWaves = 2;
+            store.Save(session.State);
+            session.State.completedWaves = 3;
+            store.Save(session.State);
+            File.WriteAllText(store.MainPath, "garbage");
+            ResortProgress loaded = store.Load(config, out LoadOutcome outcome);
+            Assert.AreEqual(LoadOutcome.RestoredBackup, outcome);
+            Assert.AreEqual(2, loaded.completedWaves);
+        }
     }
 }

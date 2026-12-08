@@ -45,6 +45,8 @@ namespace Prichut.Resort.Game
             CreateViews();
             if (loadOutcome == LoadOutcome.Corrupted && Toasts != null)
                 Toasts.Show("Your save could not be read, so a new resort was started.", ToastKind.Info);
+            if (loadOutcome == LoadOutcome.RestoredBackup && Toasts != null)
+                Toasts.Show("Your last save was damaged. The previous one was restored.", ToastKind.Info);
         }
 
         public void SaveNow()
