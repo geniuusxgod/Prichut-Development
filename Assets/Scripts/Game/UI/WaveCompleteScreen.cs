@@ -21,6 +21,10 @@ namespace Prichut.Resort.Game
         private Text improve;
         private Button claim;
         private Text leaving;
+        private int shownValue;
+        private int targetValue;
+        private int valueGain;
+        private float countTime;
 
         protected override void Build()
         {
@@ -113,11 +117,25 @@ namespace Prichut.Resort.Game
             satisfaction.text = "Wave Satisfaction  <b>" + Mathf.RoundToInt(result.satisfaction * 100f) + "%</b>";
             coins.text = "+" + UiKit.Number(result.coins);
             energy.text = "+" + result.energy;
-            resortValue.text = "+" + UiKit.Number(result.resortValueGain) + " (now " + UiKit.Number(result.ResortValueAfter) + ")";
+            // Prirastok Resort Value sa napocita od stareho stavu k novemu, aby bolo vidiet rast.
+            valueGain = result.resortValueGain;
+            shownValue = result.resortValueBefore;
+            targetValue = result.ResortValueAfter;
+            countTime = 0f;
+            resortValue.text = "+" + UiKit.Number(valueGain) + " (now " + UiKit.Number(shownValue) + ")";
             wentWell.text = Bullets(result.wentWell);
             leaving.text = result.leavingGuests == 0 ? "Every guest leaves happy."
                 : result.leavingGuests + " guests left a little unhappy. Next wave starts fresh.";
             improve.text = result.needsImprovement.Count > 0 ? Bullets(result.needsImprovement) : "Nothing. A perfect stay!";
+        }
+
+        private void Update()
+        {
+            if (!IsOpen || shownValue >= targetValue) return;
+            countTime += Time.unscaledDeltaTime;
+            int start = targetValue - valueGain;
+            shownValue = Mathf.Min(targetValue, start + Mathf.RoundToInt(valueGain * Mathf.Clamp01((countTime - 0.4f) / 1.2f)));
+            resortValue.text = "+" + UiKit.Number(valueGain) + " (now " + UiKit.Number(shownValue) + ")";
         }
 
         private static string Bullets(List<string> lines)
