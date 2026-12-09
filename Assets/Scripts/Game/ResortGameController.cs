@@ -110,6 +110,7 @@ namespace Prichut.Resort.Game
             AddView<BuildingInfoWindow>(GameLayer);
             Toasts = AddView<ToastView>(GameLayer);
             AddView<RushPrompt>(GameLayer);
+            AddView<HintView>(GameLayer);
             AddView<WorkerAllocationSheet>(ModalLayer);
             AddView<WaveCompleteScreen>(ModalLayer);
             AddView<UpgradeSheet>(ModalLayer);
