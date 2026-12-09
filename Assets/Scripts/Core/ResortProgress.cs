@@ -40,6 +40,9 @@ namespace Prichut.Resort
         public bool rewardClaimed;
         public List<BuildingId> offeredAreas = new List<BuildingId>();
 
+        // Napovedy prvej vlny (PRIH-46): kolko ich hrac uz videl; -1 = preskocene.
+        public int hintStep;
+
         public BuildingState Building(BuildingId id)
         {
             for (int i = 0; i < buildings.Count; i++)
