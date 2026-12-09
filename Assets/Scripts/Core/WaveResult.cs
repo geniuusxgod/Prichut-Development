@@ -133,7 +133,7 @@ namespace Prichut.Resort
             foreach (NeedResult need in result.needs)
             {
                 if (need.bottleneckSeconds <= 0f && need.satisfaction >= 0.9f)
-                    result.wentWell.Add(ResortCatalog.NeedName(need.need) + " flowed smoothly.");
+                    result.wentWell.Add(NeedTexts.Smooth(need.need));
                 if (need.bottleneckSeconds > 0f && (worst == null || need.bottleneckSeconds > worst.bottleneckSeconds))
                     worst = need;
             }
@@ -142,11 +142,8 @@ namespace Prichut.Resort
 
             if (worst != null)
             {
-                string building = ResortCatalog.BuildingName(ResortCatalog.BuildingOf(worst.need));
                 bool mostlyEmpty = worst.bottleneckUnstaffedSeconds > worst.bottleneckSeconds * 0.5f;
-                result.needsImprovement.Add(mostlyEmpty
-                    ? building + " had no Worker while its queue grew. Moving a Worker there is free."
-                    : building + " is too small for this crowd. More seats would help.");
+                result.needsImprovement.Add(mostlyEmpty ? NeedTexts.NoWorker(worst.need) : NeedTexts.TooSmall(worst.need));
             }
             else if (result.rating != RatingTier.Perfect)
             {
