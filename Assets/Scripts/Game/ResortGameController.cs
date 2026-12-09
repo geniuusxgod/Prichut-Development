@@ -28,7 +28,7 @@ namespace Prichut.Resort.Game
 
         private void Awake()
         {
-            Config = ResortConfig.CreateDefault();
+            Config = ConfigLoader.Load();
             Store = new SaveStore();
             ResortProgress saved = Store.Load(Config, out loadOutcome);
             Session = new ResortSession(Config, saved);
