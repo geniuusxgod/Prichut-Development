@@ -1,0 +1,136 @@
+{
+    "capacityByLevel": [
+        3,
+        5,
+        7
+    ],
+    "serviceTime": 12.0,
+    "utilizationStaffed": 1.0,
+    "utilizationEmpty": 0.33,
+    "upgradeCost": [
+        500,
+        1200
+    ],
+    "upgradeResortValue": [
+        60,
+        140
+    ],
+    "rushWave": 2,
+    "rushTime": 45.0,
+    "rushUnits": 6,
+    "rushDuration": 10.0,
+    "boostCost": 3,
+    "boostDuration": 15.0,
+    "boostSpeedReduction": 0.5,
+    "energyDropByRating": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        5
+    ],
+    "poolGateWave": 3,
+    "poolCost": 1200,
+    "poolResortValue": 150,
+    "bungalowsGateWave": 6,
+    "bungalowsCost": 2500,
+    "bungalowsResortValue": 300,
+    "startCoins": 0,
+    "startEnergy": 6,
+    "startResortValue": 100,
+    "initiallyEmpty": 1,
+    "incomingSeconds": 2.5,
+    "waveTimer": 90.0,
+    "bottleneckThreshold": 4,
+    "bottleneckHysteresis": 3.0,
+    "patienceGrace": 10.0,
+    "patienceFloorAfter": 30.0,
+    "unitFloor": 0.25,
+    "waveFloor": 0.40,
+    "oceanViewWeight": 1.5,
+    "ratingThresholds": [
+        0.40,
+        0.55,
+        0.7,
+        0.80,
+        0.9,
+        1.0
+    ],
+    "coinsPerUnit": 16,
+    "coinsRatingMultiplier": [
+        0.40,
+        0.60,
+        0.80,
+        1.0,
+        1.20,
+        1.3
+    ],
+    "resortValuePerUnit": 1.0,
+    "waves": [
+        {
+            "guests": 12,
+            "rooms": 8,
+            "drinks": 8,
+            "food": 6,
+            "relax": 0,
+            "oceanView": 0
+        },
+        {
+            "guests": 18,
+            "rooms": 12,
+            "drinks": 16,
+            "food": 10,
+            "relax": 0,
+            "oceanView": 0
+        },
+        {
+            "guests": 24,
+            "rooms": 16,
+            "drinks": 18,
+            "food": 14,
+            "relax": 0,
+            "oceanView": 0
+        },
+        {
+            "guests": 26,
+            "rooms": 16,
+            "drinks": 18,
+            "food": 14,
+            "relax": 8,
+            "oceanView": 0
+        },
+        {
+            "guests": 34,
+            "rooms": 20,
+            "drinks": 22,
+            "food": 18,
+            "relax": 16,
+            "oceanView": 0
+        },
+        {
+            "guests": 40,
+            "rooms": 25,
+            "drinks": 28,
+            "food": 22,
+            "relax": 20,
+            "oceanView": 0
+        },
+        {
+            "guests": 42,
+            "rooms": 25,
+            "drinks": 28,
+            "food": 22,
+            "relax": 20,
+            "oceanView": 10
+        },
+        {
+            "guests": 52,
+            "rooms": 31,
+            "drinks": 35,
+            "food": 28,
+            "relax": 25,
+            "oceanView": 16
+        }
+    ]
+}
