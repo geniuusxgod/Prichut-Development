@@ -39,6 +39,11 @@ namespace Prichut.Resort
         // Posledna skriptovana vlna prototypu, S4 ju oslavi ako finale. Dalej pokracuje volna hra.
         public bool isFinale;
 
+        // Kolko postaviciek odide nespokojnych - len obraz vysledku, ziadny dopad na dalsiu vlnu.
+        public int leavingGuests;
+
+        public static readonly int[] LeavingByRating = { 8, 6, 4, 2, 0, 0 };
+
         public BuildingId? RecommendedBuilding =>
             recommendedBuilding >= 0 ? (BuildingId)recommendedBuilding : (BuildingId?)null;
 
@@ -59,6 +64,7 @@ namespace Prichut.Resort
             };
             result.rating = RatingRules.FromSatisfaction(result.satisfaction, config);
             result.isFinale = wave.waveNumber == config.WaveCount;
+            result.leavingGuests = Math.Min(wave.guests, WaveResult.LeavingByRating[(int)result.rating]);
 
             foreach (NeedRun run in wave.needs)
             {

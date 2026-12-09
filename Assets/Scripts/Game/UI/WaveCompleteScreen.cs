@@ -20,6 +20,7 @@ namespace Prichut.Resort.Game
         private Text wentWell;
         private Text improve;
         private Button claim;
+        private Text leaving;
 
         protected override void Build()
         {
@@ -55,6 +56,9 @@ namespace Prichut.Resort.Game
 
             wentWell = Column(card, "What went well", UiKit.Positive, new Vector2(-195f, -310f));
             improve = Column(card, "Needs improvement", UiKit.Warning, new Vector2(195f, -310f));
+
+            leaving = UiKit.Label(card, "", 17, UiKit.Muted, TextAnchor.MiddleCenter, FontStyle.Normal);
+            UiKit.Place(leaving.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(700f, 26f));
 
             claim = UiKit.Button(card, "Claim", "Claim Rewards", "ui_green", null, OnClaim, 28);
             UiKit.Place((RectTransform)claim.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(320f, 70f));
@@ -111,6 +115,8 @@ namespace Prichut.Resort.Game
             energy.text = "+" + result.energy;
             resortValue.text = "+" + UiKit.Number(result.resortValueGain) + " (now " + UiKit.Number(result.ResortValueAfter) + ")";
             wentWell.text = Bullets(result.wentWell);
+            leaving.text = result.leavingGuests == 0 ? "Every guest leaves happy."
+                : result.leavingGuests + " guests left a little unhappy. Next wave starts fresh.";
             improve.text = result.needsImprovement.Count > 0 ? Bullets(result.needsImprovement) : "Nothing. A perfect stay!";
         }
 

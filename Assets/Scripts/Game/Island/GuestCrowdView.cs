@@ -43,6 +43,7 @@ namespace Prichut.Resort.Game
         protected override void OnResortEvent(ResortEvent e)
         {
             if (e.type == ResortEventType.UnitsArrived) SpawnWalkers(e.building, e.value);
+            if (e.type == ResortEventType.WaveResolved && Session.LastResult != null) SpawnLeaving(Session.LastResult.leavingGuests);
         }
 
         // Pomer postaviciek k jednotkam needov = guests / jednotky vlny (hostia nesu ~2 needy).
@@ -72,6 +73,28 @@ namespace Prichut.Resort.Game
             }
         }
 
+        // Po vlne odide niekolko postaviciek k molu - pocet podla ratingu, nie podla konkretnych hosti.
+        private void SpawnLeaving(int count)
+        {
+            if (Game.Island == null) return;
+            var buildings = new List<BuildingView>(Game.Island.Buildings.Values);
+            for (int i = 0; i < count && buildings.Count > 0; i++)
+            {
+                BuildingView from = buildings[i % buildings.Count];
+                SpriteRenderer guest = Take();
+                guest.color = new Color(0.85f, 0.85f, 0.9f, 1f);
+                var walker = new Walker
+                {
+                    transform = guest.transform,
+                    from = from.BasePoint + new Vector3(Random.Range(-0.4f, 0.4f), -0.3f, 0f),
+                    to = Pier + new Vector3(Random.Range(-0.3f, 0.3f), 0f, 0f)
+                };
+                walker.duration = Vector3.Distance(walker.from, walker.to) / 1.2f;
+                walker.t = -i * 0.15f;
+                walkers.Add(walker);
+            }
+        }
+
         private void Update()
         {
             if (Session == null) return;
@@ -97,6 +120,7 @@ namespace Prichut.Resort.Game
                 Walker w = walkers[i];
                 if (running) w.t += Time.deltaTime / Mathf.Max(0.1f, w.duration);
                 Vector3 p = Vector3.Lerp(w.from, w.to, Mathf.Clamp01(w.t));
+                w.transform.GetComponent<SpriteRenderer>().enabled = w.t >= 0f;
                 p.y += Mathf.Abs(Mathf.Sin(w.t * 18f)) * 0.06f;
                 w.transform.position = p;
                 if (w.t >= 1f)
@@ -153,6 +177,7 @@ namespace Prichut.Resort.Game
 
         private void Give(SpriteRenderer r)
         {
+            r.color = Color.white;
             r.gameObject.SetActive(false);
             pool.Push(r);
         }
