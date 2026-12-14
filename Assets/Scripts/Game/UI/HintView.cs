@@ -27,9 +27,9 @@ namespace Prichut.Resort.Game
             text = UiKit.Label(card.transform, "", 20, UiKit.Ink, TextAnchor.MiddleLeft, FontStyle.Normal);
             UiKit.Place(text.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(400f, 80f));
             Button next = UiKit.Button(card.transform, "Next", "OK", "ui_green", null, Advance, 20);
-            UiKit.Place((RectTransform)next.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f, 12f), new Vector2(110f, 44f));
+            UiKit.Place((RectTransform)next.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f, 20f), new Vector2(110f, 40f));
             Button skip = UiKit.Button(card.transform, "Skip", "Skip tips", "ui_panel", null, Skip, 15);
-            UiKit.Place((RectTransform)skip.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f, -26f), new Vector2(110f, 30f));
+            UiKit.Place((RectTransform)skip.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f, -24f), new Vector2(110f, 28f));
         }
 
         // Ktora napoveda patri k aktualnemu stavu (rovnaky index ako Hints).

@@ -88,6 +88,7 @@ namespace Prichut.Resort.Game
                 building.text = "Your resort is in good shape";
                 reason.text = "No upgrade needed now. Place Workers by the forecast.";
                 upgrade.gameObject.SetActive(false);
+                PlaceLater(true, "Continue");
                 effect.text = "";
                 price.text = "";
                 missing.text = "";
@@ -108,6 +109,7 @@ namespace Prichut.Resort.Game
                 price.text = "";
                 missing.text = "";
                 upgrade.gameObject.SetActive(false);
+                PlaceLater(true, "Continue");
                 return;
             }
 
@@ -119,7 +121,16 @@ namespace Prichut.Resort.Game
             int shortBy = Session.UpgradeCost(id) - Session.State.coins;
             missing.text = shortBy > 0 ? "Missing: " + UiKit.Number(shortBy) + " Coins" : "";
             upgrade.interactable = Session.CanUpgrade(id);
-            later.GetComponentInChildren<Text>().text = shortBy > 0 ? "Later" : "Not now";
+            PlaceLater(false, shortBy > 0 ? "Later" : "Not now");
+        }
+
+        // Jedno tlacidlo stoji v strede, dve vedla seba.
+        private void PlaceLater(bool alone, string label)
+        {
+            var rect = (RectTransform)later.transform;
+            rect.pivot = new Vector2(alone ? 0.5f : 0f, 0f);
+            rect.anchoredPosition = new Vector2(alone ? 0f : 10f, 20f);
+            later.GetComponentInChildren<Text>().text = label;
         }
 
         private void OnUpgrade()

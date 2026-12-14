@@ -46,7 +46,13 @@ namespace Prichut.Resort.Game
             UiKit.Place(markerIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(26f, 26f));
             markerLabel = UiKit.Label(marker, "", 16, UiKit.White, TextAnchor.MiddleLeft);
             UiKit.Place(markerLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(42f, 0f), new Vector2(144f, 36f));
+            markerLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            // Stitky budov maju prednost: znacka pozemku sa kresli pod nimi.
+            marker.SetAsFirstSibling();
         }
+
+        // Znacka na pozemku, nizsie ako stitok susednej budovy (predtym ho prekryvala).
+        private const float MarkerOffsetY = -0.45f;
 
         public void OnPointerClick(PointerEventData eventData)
         {
@@ -80,10 +86,13 @@ namespace Prichut.Resort.Game
             markerLabel.text = state == AreaState.Available
                 ? ResortCatalog.BuildingName(id) + ": tap to unlock"
                 : ResortCatalog.BuildingName(id) + " after Wave " + session.GateWave(id);
+            float textWidth = Mathf.Ceil(markerLabel.preferredWidth);
+            markerLabel.rectTransform.sizeDelta = new Vector2(textWidth, 36f);
+            marker.sizeDelta = new Vector2(42f + textWidth + 14f, 40f);
 
             Camera cam = Camera.main;
             if (cam == null) return;
-            Vector2 screen = cam.WorldToScreenPoint(transform.position + new Vector3(0f, 0.2f, 0f));
+            Vector2 screen = cam.WorldToScreenPoint(transform.position + new Vector3(0f, MarkerOffsetY, 0f));
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, screen, null, out Vector2 local))
                 marker.anchoredPosition = local + overlay.rect.size * 0.5f;
         }
