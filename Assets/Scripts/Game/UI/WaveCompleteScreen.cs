@@ -44,6 +44,9 @@ namespace Prichut.Resort.Game
             for (int i = 0; i < 5; i++) stars.Add(UiKit.Icon(starRow, "star_empty", 62f));
             perfect = UiKit.Icon(card, "badge_perfect", 72f);
             UiKit.Place(perfect.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -128f), new Vector2(200f, 66f));
+            Text perfectText = UiKit.Label(perfect.transform, "Perfect!", 24, UiKit.White, TextAnchor.MiddleCenter);
+            UiKit.Outline(perfectText, new Color32(150, 40, 70, 220), 1.6f);
+            UiKit.Stretch(perfectText.rectTransform);
             ratingLabel = UiKit.Label(card, "", 22, UiKit.Muted, TextAnchor.MiddleCenter);
             UiKit.Place(ratingLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -134f), new Vector2(400f, 30f));
 

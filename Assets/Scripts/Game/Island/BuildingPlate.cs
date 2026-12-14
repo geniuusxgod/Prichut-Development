@@ -31,7 +31,8 @@ namespace Prichut.Resort.Game
             UiKit.Place(workerBadge.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(40f, 40f));
             workerLabel = UiKit.Label(root, "", 15, UiKit.White, TextAnchor.MiddleLeft);
             UiKit.Outline(workerLabel, new Color(0.2f, 0.1f, 0.05f, 0.85f), 1.2f);
-            UiKit.Place(workerLabel.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(-6f, -2f), new Vector2(120f, 18f));
+            // "No worker" stoji vedla miest, nie pod stitkom, kde by prekryval znacku pozemku.
+            UiKit.Place(workerLabel.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(120f, 22f));
 
             // Hostovske miesta (capacity) su samostatny riadok bodiek, nie su to Workeri.
             Image seatsBackground = UiKit.Panel(root, "Seats", "ui_dark", 4f);
@@ -55,6 +56,8 @@ namespace Prichut.Resort.Game
                 seats[i].sprite = UiKit.Sprite(i < occupied ? "seat_taken" : "seat_free");
             }
             seatsRow.sizeDelta = new Vector2(12f + capacity * 18f, 26f);
+            // Sirka stitku = odznak + miesta, aby bol vycentrovany pod budovou.
+            root.sizeDelta = new Vector2(46f + seatsRow.sizeDelta.x, 46f);
         }
 
         private void LateUpdate()

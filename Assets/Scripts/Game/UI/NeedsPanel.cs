@@ -39,6 +39,11 @@ namespace Prichut.Resort.Game
 
             footer = UiKit.Label(panel.transform, "", 16, UiKit.Muted, TextAnchor.MiddleLeft, FontStyle.Italic);
             UiKit.Place(footer.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 8f), new Vector2(280f, 30f));
+            // Dva riadky pri pauze nesmu vyliezt z panela.
+            footer.resizeTextForBestFit = true;
+            footer.resizeTextMinSize = 11;
+            footer.resizeTextMaxSize = 16;
+            footer.verticalOverflow = VerticalWrapMode.Truncate;
 
             rowsRoot = UiKit.Rect("Rows", panel.transform);
             UiKit.Place(rowsRoot, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(10f, -46f), new Vector2(290f, 5 * (RowHeight + 6f)));
@@ -145,7 +150,11 @@ namespace Prichut.Resort.Game
                 row.barFill.rectTransform.anchorMax = new Vector2(Progress(run), 1f);
                 ApplyStatus(row, run);
                 bool hot = run.status == NeedStatus.Bottleneck || run.status == NeedStatus.Recovering;
-                row.boost.gameObject.SetActive(hot && !run.boostUsed && Session.Phase == WavePhase.WaveActive);
+                bool showBoost = hot && !run.boostUsed && Session.Phase == WavePhase.WaveActive;
+                row.boost.gameObject.SetActive(showBoost);
+                // Text stavu sa skrati, aby nezasiel pod tlacidlo Speed Up.
+                float statusLeft = row.status.rectTransform.anchoredPosition.x;
+                row.status.rectTransform.sizeDelta = new Vector2((showBoost ? 194f : 282f) - statusLeft, 20f);
                 row.boostBar.gameObject.SetActive(run.boostRemaining > 0f);
                 row.boostBar.rectTransform.sizeDelta = new Vector2(214f * run.boostRemaining / Session.Config.boostDuration, 4f);
             }
@@ -204,7 +213,7 @@ namespace Prichut.Resort.Game
             // Speed Up: pri pretazenej budove, 1x za vlnu. Pocas boostu tenky pasik namiesto odpoctu.
             NeedId boostNeed = need;
             row.boost = UiKit.Button(row.background.transform, "SpeedUp", "3", "ui_blue", "icon_energy", () => OnBoost(boostNeed), 16);
-            UiKit.Place((RectTransform)row.boost.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-6f, 4f), new Vector2(76f, 34f));
+            UiKit.Place((RectTransform)row.boost.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-6f, 4f), new Vector2(86f, 34f));
             row.boostBar = UiKit.Fill(row.background.transform, "BoostBar", new Color32(70, 160, 220, 255));
             row.boostBar.raycastTarget = false;
             UiKit.Place(row.boostBar.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(62f, 18f), new Vector2(214f, 4f));
@@ -213,6 +222,11 @@ namespace Prichut.Resort.Game
             UiKit.Place(row.statusIcon.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(62f, 5f), new Vector2(18f, 18f));
             row.status = UiKit.Label(row.background.transform, "", 15, UiKit.Muted, TextAnchor.MiddleLeft, FontStyle.Normal);
             row.status.supportRichText = true;
+            // Dlhy stav sa radsej zmensi, ako by mal vyliezt z riadku.
+            row.status.resizeTextForBestFit = true;
+            row.status.resizeTextMinSize = 11;
+            row.status.resizeTextMaxSize = 15;
+            row.status.verticalOverflow = VerticalWrapMode.Truncate;
             UiKit.Place(row.status.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(62f, 4f), new Vector2(214f, 20f));
             return row;
         }
